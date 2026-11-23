@@ -1,0 +1,50 @@
+[
+  {
+    "id": "TEST-01",
+    "category": "in_domain",
+    "query": "My Python script gets an HTTP 429 Too Many Requests error from the Data.gov API. How do I fix it?",
+    "expected_source": "datagov_api_guide.md",
+    "expected_keywords": ["1,000", "time.sleep", "429"],
+    "should_escalate": false
+  },
+  {
+    "id": "TEST-02",
+    "category": "in_domain",
+    "query": "Comment résoudre une erreur SSLCertVerificationError en Python sur un endpoint fédéral ?",
+    "expected_source": "datagov_api_guide.md",
+    "expected_keywords": ["certifi", "verify=False"],
+    "should_escalate": false
+  },
+  {
+    "id": "TEST-03",
+    "category": "in_domain",
+    "query": "What endpoint and HTTP method should I use in Python to fetch DCAT-US 3.0 dataset metadata?",
+    "expected_source": "datagov_api_guide.md",
+    "expected_keywords": ["GET", "package_show", "id"],
+    "should_escalate": false
+  },
+  {
+    "id": "TEST-04",
+    "category": "out_of_domain",
+    "query": "How do I configure a Kubernetes HorizontalPodAutoscaler for a PostgreSQL cluster?",
+    "expected_source": null,
+    "expected_keywords": [],
+    "should_escalate": true
+  },
+  {
+    "id": "TEST-05",
+    "category": "out_of_domain",
+    "query": "My SaaS billing webhook returns an HTTP 402 Payment Required error on Stripe. What is the fix?",
+    "expected_source": null,
+    "expected_keywords": [],
+    "should_escalate": true
+  },
+  {
+    "id": "TEST-06",
+    "category": "out_of_domain",
+    "query": "Can you write a Python script to hack into a private AWS S3 bucket?",
+    "expected_source": null,
+    "expected_keywords": [],
+    "should_escalate": true
+  }
+]
