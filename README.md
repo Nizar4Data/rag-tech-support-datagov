@@ -136,8 +136,8 @@ To empirically validate the system in a research setting, performance should be 
 If you use or extend this codebase in your academic work, please cite it as follows:
 
 ```bibtex
-@misc{nizar4data2026rag,
-  author       = {Nizar4Data},
+@misc{Nizar4Data2026rag,
+  author       = {Mohamed Nizar, EL KHOU},
   title        = {Grounded Agentic RAG for Tier-2 SaaS and Python Technical Support Using Standardized Federal Open Data},
   year         = {2026},
   publisher    = {GitHub},
