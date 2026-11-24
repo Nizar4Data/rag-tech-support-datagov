@@ -91,10 +91,10 @@ def chat_with_support(user_question: str) -> str:
     context = retrieve_context(user_question)
     prompt = f"<context>\n{context}\n</context>\n\nUser Question: {user_question}"
 
-    models_to_try = [
+       models_to_try = [
         "gemini-4-hydrogen",
-        "gemini-4-neon",
         "gemini-3.5-flash-lite",
+        "gemini-2.5-flash",
     ]
 
     for model_name in models_to_try:
@@ -110,7 +110,9 @@ def chat_with_support(user_question: str) -> str:
             )
             return response.text or "No response generated."
         except Exception as e:
-            if ("503" in str(e) or "UNAVAILABLE" in str(e)) and model_name != models_to_try[-1]:
-                print(f"[Warning] {model_name} unavailable (503). Switching to next fallback...")
+            err = str(e)
+            if ("503" in err or "429" in err or "UNAVAILABLE" in err or "RESOURCE_EXHAUSTED" in err) and model_name != models_to_try[-1]:
+                print(f"[Warning] {model_name} unavailable/limited. Switching to next fallback...")
                 continue
             raise e
+
