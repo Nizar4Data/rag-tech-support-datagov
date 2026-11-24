@@ -1,103 +1,64 @@
-import json
-import uuid
-from datetime import datetime, timezone
+import os
 import chromadb
+from pypdf import PdfReader
 from google import genai
-from google.genai import types
 
-# Initialize Google GenAI client (reads GEMINI_API_KEY from environment)
 ai_client = genai.Client()
-
-# Connect to local ChromaDB vector store
 chroma_client = chromadb.PersistentClient(path="./chroma_db")
 collection = chroma_client.get_or_create_collection(name="datagov_support_docs")
 
 
-# --- TIER 3 ESCALATION TOOL (FUNCTION CALLING) ---
-def escalate_to_tier3(user_issue: str, severity: str = "HIGH") -> str:
-    """Creates a Tier 3 human support ticket when the Data.gov RAG context lacks the answer."""
-    ticket_id = f"T3-{uuid.uuid4().hex[:6].upper()}"
-    ticket = {
-        "ticket_id": ticket_id,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "ESCALATED_TO_TIER_3",
-        "issue": user_issue,
-        "severity": severity,
-    }
-    with open("escalated_tickets.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps(ticket, ensure_ascii=False) + "\n")
-
-    return json.dumps({
-        "status": "ticket_created",
-        "ticket_id": ticket_id,
-        "estimated_sla": "2 business hours",
-    })
+def extract_text(filepath: str) -> str:
+    """Extracts plain text from PDF, Markdown, or TXT files."""
+    if filepath.endswith(".pdf"):
+        reader = PdfReader(filepath)
+        return "\n".join([page.extract_text() or "" for page in reader.pages])
+    with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+        return f.read()
 
 
-# --- RAG RETRIEVAL ---
-def retrieve_context(query: str, top_k: int = 3) -> str:
-    """Retrieves the top_k most relevant Data.gov documentation chunks from ChromaDB."""
-    if collection.count() == 0:
-        return ""
-
-    emb_response = ai_client.models.embed_content(
-        model="gemini-embedding-2",
-        contents=query,
-    )
-    query_emb = emb_response.embeddings[0].values
-
-    results = collection.query(
-        query_embeddings=[query_emb],
-        n_results=min(top_k, collection.count()),
-    )
-
-    documents = results.get("documents", [[]])[0]
-    metadatas = results.get("metadatas", [[]])[0]
-
-    formatted_context = ""
-    for doc, meta in zip(documents, metadatas):
-        source_name = meta.get("source", "unknown_datagov_file")
-        formatted_context += f"\n--- Source File: {source_name} ---\n{doc}\n"
-
-    return formatted_context.strip()
+def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 200) -> list[str]:
+    """Splits text into overlapping chunks to preserve semantic context."""
+    chunks = []
+    start = 0
+    while start < len(text):
+        chunks.append(text[start : start + chunk_size])
+        start += chunk_size - overlap
+    return chunks
 
 
-# --- SYSTEM INSTRUCTIONS (ENGLISH + STRICT DATA.GOV GROUNDING) ---
-SYSTEM_INSTRUCTIONS = """
-# ROLE
-You are a Tier 2 Technical Support Engineer specializing in SaaS architectures, REST APIs, and Python development. You assist users strictly using the dedicated Data.gov technical documentation provided inside the `<context>` tags.
+def ingest_documents(raw_folder: str = "./data/raw"):
+    """Reads all files in data/raw, generates Gemini embeddings, and stores them in ChromaDB."""
+    if not os.path.exists(raw_folder):
+        print(f"Folder {raw_folder} not found.")
+        return
 
-# STRICT GROUNDING RULES
-1. **Dedicated Data.gov Corpus Only**: Rely exclusively on the text provided within `<context>`. Never use outside knowledge, general internet facts, or unverified assumptions.
-2. **English-Only Output**: Always respond in clear, professional technical English, even if the user asks their question in another language.
-3. **Mandatory Source Citation**: End every technical answer by citing the exact filename from the Data.gov context metadata: `[Source: exact_filename]`.
-4. **Tier 3 Escalation**: If `<context>` is empty or lacks the exact information needed to solve the SaaS or Python issue, do not guess. Immediately invoke the `escalate_to_tier3` tool with a concise issue summary, then notify the user in English with their generated ticket ID.
+    doc_id = 0
+    for filename in os.listdir(raw_folder):
+        filepath = os.path.join(raw_folder, filename)
+        if not os.path.isfile(filepath) or filename.startswith("."):
+            continue
 
-# PYTHON & SAAS GUIDELINES
-- Provide PEP 8 compliant Python code snippets including basic `try/except` error handling.
-- For SaaS API errors (e.g., HTTP 400, 401, 403, 429, 500), briefly explain the root cause from the documentation before giving the fix.
+        print(f"Indexing: {filename}...")
+        text = extract_text(filepath)
+        chunks = chunk_text(text)
 
-# RESPONSE FORMAT
-Always structure technical answers into three parts:
-1. **Diagnosis**: One-sentence summary of the issue.
-2. **Resolution**: Step-by-step instructions or clean Python code.
-3. **Reference**: Exact Data.gov source filename.
-"""
+        for i, chunk in enumerate(chunks):
+            emb_response = ai_client.models.embed_content(
+                model="gemini-embedding-2",
+                contents=chunk,
+            )
+            vector = emb_response.embeddings[0].values
+
+            collection.add(
+                ids=[f"doc_{doc_id}_{i}"],
+                embeddings=[vector],
+                documents=[chunk],
+                metadatas=[{"source": filename, "chunk_index": i}],
+            )
+        doc_id += 1
+    print("Ingestion completed successfully!")
 
 
-# --- MAIN AGENT ENTRYPOINT ---
-def chat_with_support(user_question: str) -> str:
-    """Runs the full RAG + Gemini 4 Hydrogen + Tier 3 Escalation pipeline."""
-    context = retrieve_context(user_question)
-    prompt = f"<context>\n{context}\n</context>\n\nUser Question: {user_question}"
-
-    response = ai_client.models.generate_content(
-        model="gemini-4-hydrogen",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTIONS,
-            tools=[escalate_to_tier3],
-            temperature=0.1,
-        ),
-    )
-    return response.text or "No response generated."
+if __name__ == "__main__":
+    ingest_documents()
