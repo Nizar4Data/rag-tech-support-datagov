@@ -61,6 +61,33 @@ def retrieve_context(query: str, top_k: int = 3) -> str:
 
     return formatted_context.strip()
 
+# --- MAIN AGENT ENTRYPOINT WITH AUTOMATIC FALLBACK ---
+def chat_with_support(user_question: str) -> str:
+    """Runs the full RAG + Gemini 4 + Tier 3 Escalation pipeline with 503 fallback."""
+    context = retrieve_context(user_question)
+    prompt = f"<context>\n{context}\n</context>\n\nUser Question: {user_question}"
+
+    models_to_try = ["gemini-4-hydrogen", "gemini-4-neon"]
+
+    for model_name in models_to_try:
+        try:
+            response = ai_client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_INSTRUCTIONS,
+                    tools=[escalate_to_tier3],
+                    temperature=0.1,
+                ),
+            )
+            return response.text or "No response generated."
+        except Exception as e:
+            if "503" in str(e) and model_name != models_to_try[-1]:
+                print(f"[Warning] {model_name} overloaded (503). Switching to fallback model...")
+                continue
+            raise e
+
+
 
 # --- SYSTEM INSTRUCTIONS (ENGLISH + STRICT DATA.GOV GROUNDING) ---
 SYSTEM_INSTRUCTIONS = """
