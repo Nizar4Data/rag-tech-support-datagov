@@ -44,15 +44,15 @@ def retrieve_context(query: str, top_k: int = 3) -> str:
         model="gemini-embedding-2",
         contents=query,
     )
-    query_emb = emb_response.embeddings[0].values
+    query_emb = emb_response.embeddings.values
 
     results = collection.query(
         query_embeddings=[query_emb],
         n_results=min(top_k, collection.count()),
     )
 
-    documents = results.get("documents", [[]])[0]
-    metadatas = results.get("metadatas", [[]])[0]
+    documents = results.get("documents", [[]])
+    metadatas = results.get("metadatas", [[]])
 
     formatted_context = ""
     for doc, meta in zip(documents, metadatas):
@@ -87,11 +87,11 @@ Always structure technical answers into three parts:
 
 # --- MAIN AGENT ENTRYPOINT WITH AUTOMATIC FALLBACK ---
 def chat_with_support(user_question: str) -> str:
-    """Runs the full RAG + Gemini + Tier 3 Escalation pipeline with 503 fallback."""
+    """Runs the full RAG + Gemini + Tier 3 Escalation pipeline with Free-Tier fallback."""
     context = retrieve_context(user_question)
     prompt = f"<context>\n{context}\n</context>\n\nUser Question: {user_question}"
 
-       models_to_try = [
+    models_to_try = [
         "gemini-4-hydrogen",
         "gemini-3.5-flash-lite",
         "gemini-2.5-flash",
@@ -115,4 +115,3 @@ def chat_with_support(user_question: str) -> str:
                 print(f"[Warning] {model_name} unavailable/limited. Switching to next fallback...")
                 continue
             raise e
-
