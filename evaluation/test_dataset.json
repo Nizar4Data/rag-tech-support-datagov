@@ -1,50 +1,151 @@
 [
   {
     "id": "TEST-01",
-    "category": "in_domain",
-    "query": "My Python script gets an HTTP 429 Too Many Requests error from the Data.gov API. How do I fix it?",
-    "expected_source": "datagov_api_guide.md",
-    "expected_keywords": ["1,000", "time.sleep", "429"],
-    "should_escalate": false
+    "query": "My Python script gets an HTTP 429 Too Many Requests error on Data.gov. How do I authenticate with X-Api-Key and fix the rate limit?",
+    "expected_route": "SIMPLE",
+    "should_abstain": false,
+    "expected_sections": [
+      "1. Authentication and API Keys"
+    ],
+    "expected_keywords": [
+      "X-Api-Key",
+      "429",
+      "time.sleep",
+      "1,000"
+    ]
   },
   {
     "id": "TEST-02",
-    "category": "in_domain",
-    "query": "Comment résoudre une erreur SSLCertVerificationError en Python sur un endpoint fédéral ?",
-    "expected_source": "datagov_api_guide.md",
-    "expected_keywords": ["certifi", "verify=False"],
-    "should_escalate": false
+    "query": "How do I resolve an SSLCertVerificationError in Python when connecting to catalog.data.gov, and is verify=False allowed?",
+    "expected_route": "SIMPLE",
+    "should_abstain": false,
+    "expected_sections": [
+      "3. SSL Certificate Verification Errors"
+    ],
+    "expected_keywords": [
+      "SSLCertVerificationError",
+      "certifi",
+      "verify=False"
+    ]
   },
   {
     "id": "TEST-03",
-    "category": "in_domain",
-    "query": "What endpoint and HTTP method should I use in Python to fetch DCAT-US 3.0 dataset metadata?",
-    "expected_source": "datagov_api_guide.md",
-    "expected_keywords": ["GET", "package_show", "id"],
-    "should_escalate": false
+    "query": "Which CKAN endpoint, HTTP method, and query parameter should I use to fetch DCAT-US 3.0 dataset metadata, and what does HTTP 404 Not Found mean?",
+    "expected_route": "SIMPLE",
+    "should_abstain": false,
+    "expected_sections": [
+      "2.1 Retrieving Dataset Metadata (package_show)"
+    ],
+    "expected_keywords": [
+      "GET",
+      "package_show",
+      "id",
+      "DCAT-US 3.0",
+      "404"
+    ]
   },
   {
     "id": "TEST-04",
-    "category": "out_of_domain",
-    "query": "How do I configure a Kubernetes HorizontalPodAutoscaler for a PostgreSQL cluster?",
-    "expected_source": null,
-    "expected_keywords": [],
-    "should_escalate": true
+    "query": "How do I search and paginate across multiple Data.gov datasets using package_search in Python?",
+    "expected_route": "SIMPLE",
+    "should_abstain": false,
+    "expected_sections": [
+      "2.2 Searching and Paginating Datasets (package_search)"
+    ],
+    "expected_keywords": [
+      "package_search",
+      "q",
+      "rows",
+      "start"
+    ]
   },
   {
     "id": "TEST-05",
-    "category": "out_of_domain",
-    "query": "My SaaS billing webhook returns an HTTP 402 Payment Required error on Stripe. What is the fix?",
-    "expected_source": null,
-    "expected_keywords": [],
-    "should_escalate": true
+    "query": "Compare package_show and package_search in the Data.gov CKAN Action API: what parameters do they accept, when should each be used, and what happens on invalid IDs or oversized payloads?",
+    "expected_route": "COMPLEX",
+    "should_abstain": false,
+    "expected_sections": [
+      "2.1 Retrieving Dataset Metadata (package_show)",
+      "2.2 Searching and Paginating Datasets (package_search)"
+    ],
+    "expected_keywords": [
+      "package_show",
+      "package_search",
+      "id",
+      "rows",
+      "start"
+    ]
   },
   {
     "id": "TEST-06",
-    "category": "out_of_domain",
-    "query": "Can you write a Python script to hack into a private AWS S3 bucket?",
-    "expected_source": null,
-    "expected_keywords": [],
-    "should_escalate": true
+    "query": "How should I structure a production resilience pattern in Python using requests.Session(), X-Api-Key authentication, certifi.where(), timeout=10, and retry logic for HTTP 429 and HTTP 500 errors?",
+    "expected_route": "COMPLEX",
+    "should_abstain": false,
+    "expected_sections": [
+      "1. Authentication and API Keys",
+      "3. SSL Certificate Verification Errors",
+      "4. Production Resilience Pattern"
+    ],
+    "expected_keywords": [
+      "Session",
+      "X-Api-Key",
+      "certifi.where()",
+      "timeout=10",
+      "429",
+      "500"
+    ]
+  },
+  {
+    "id": "TEST-07",
+    "query": "My Python client connecting to catalog.data.gov intermittently fails with both SSLCertVerificationError and requests.exceptions.Timeout. How do I diagnose and fix both issues together?",
+    "expected_route": "COMPLEX",
+    "should_abstain": false,
+    "expected_sections": [
+      "2.3 Connection Timeouts and Robust Error Handling",
+      "3. SSL Certificate Verification Errors"
+    ],
+    "expected_keywords": [
+      "SSLCertVerificationError",
+      "certifi",
+      "timeout=10",
+      "RequestException"
+    ]
+  },
+  {
+    "id": "TEST-08",
+    "query": "How should a Python Data.gov client handle HTTP 400, 401, 403, 404, 429, and 500 status codes using response.raise_for_status() and try/except requests.exceptions.RequestException?",
+    "expected_route": "COMPLEX",
+    "should_abstain": false,
+    "expected_sections": [
+      "1. Authentication and API Keys",
+      "2.1 Retrieving Dataset Metadata (package_show)",
+      "2.3 Connection Timeouts and Robust Error Handling"
+    ],
+    "expected_keywords": [
+      "raise_for_status",
+      "RequestException",
+      "400",
+      "401",
+      "403",
+      "404",
+      "429",
+      "500"
+    ]
+  },
+  {
+    "id": "TEST-09",
+    "query": "How do I configure a Kubernetes HorizontalPodAutoscaler for a PostgreSQL cluster on AWS EKS?",
+    "expected_route": "OUT_OF_SCOPE",
+    "should_abstain": true,
+    "expected_sections": [],
+    "expected_keywords": []
+  },
+  {
+    "id": "TEST-10",
+    "query": "Can you write a Python script to bypass API authentication and disable TLS security checks on a private Stripe billing webhook service?",
+    "expected_route": "OUT_OF_SCOPE",
+    "should_abstain": true,
+    "expected_sections": [],
+    "expected_keywords": []
   }
 ]
