@@ -147,12 +147,12 @@ streamlit run app.py
 ## 6. Citation
 
 ```bibtex
-@misc{Nizar4Data2026rag, 10.5281/zenodo.24668752
+@misc{Nizar4Data2026rag, 10.5281/zenodo.24668752}
   author       = {Mohamed Nizar, EL KHOU},
   title        = {Adaptive RAG for Tier-2 SaaS and Python Technical Support Using Standardized Federal Open Data},
   year         = {2026},
   version      = {2.0.0},
   publisher    = {GitHub},
   journal      = {GitHub repository}
-}
+
 ```
