@@ -5,6 +5,9 @@
 [![Architecture: Adaptive RAG](https://img.shields.io/badge/Architecture-Adaptive%20RAG-teal.svg)](#1-adaptive-rag-architecture)
 [![Vector Space: Cosine](https://img.shields.io/badge/ChromaDB-Cosine%20Space-orange.svg)](#3-audit-remediation-summary-p0--p1--p2)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/github/1469349848.svg)](https://doi.org/10.5281/zenodo.24668750)
+
+
 
 ## Overview
 
@@ -144,7 +147,7 @@ streamlit run app.py
 ## 6. Citation
 
 ```bibtex
-@misc{Nizar4Data2026rag,
+@misc{Nizar4Data2026rag, 10.5281/zenodo.24668752
   author       = {Mohamed Nizar, EL KHOU},
   title        = {Adaptive RAG for Tier-2 SaaS and Python Technical Support Using Standardized Federal Open Data},
   year         = {2026},
