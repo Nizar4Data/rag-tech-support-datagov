@@ -11,7 +11,7 @@
 
 ## Overview
 
-**`rag-tech-support-datagov` v2.0.0** is an academic-research-grade **Adaptive Retrieval-Augmented Generation (Adaptive RAG)** system engineered for high-precision **Tier-2 Technical Support** on **Data.gov CKAN Action APIs**, **DCAT-US 3.0** metadata integrations, and **Python HTTP client troubleshooting**.
+**`rag-tech-support-datagov` v2.0.0** is an advanced, evaluation-driven **Adaptive Retrieval-Augmented Generation (Adaptive RAG)** system engineered for high-precision **Tier-2 Technical Support** on **Data.gov CKAN Action APIs**, **DCAT-US 3.0** metadata integrations, and **Python HTTP client troubleshooting**.
 
 Following a formal scientific and security audit of the initial v1 prototype (scored 2.1/5), the codebase has been completely refactored into a modular five-stage pipeline featuring complexity-aware query routing, Hybrid Retrieval (**Dense Cosine + Sparse BM25** fused with **Reciprocal Rank Fusion**), parallel **Multi-Query & HyDE** expansion, **Cross-Encoder Top-5 re-ranking** with **CRAG abstention**, **XML-escaped generation**, **Self-RAG verification**, and lock-safe **Tier-3 escalation**.
 
@@ -147,12 +147,15 @@ streamlit run app.py
 ## 6. Citation
 
 ```bibtex
-@misc{Nizar4Data2026rag, 10.5281/zenodo.24668752}
-  author       = {Mohamed Nizar, EL KHOU},
+@misc{Nizar4Data2026rag,
+  author       = {EL KHOU, Mohamed Nizar},
   title        = {Adaptive RAG for Tier-2 SaaS and Python Technical Support Using Standardized Federal Open Data},
   year         = {2026},
   version      = {2.0.0},
   publisher    = {GitHub},
-  journal      = {GitHub repository}
+  journal      = {GitHub repository},
+  doi          = {10.5281/zenodo.24668752},
+  url          = {https://github.com}
+}
 
 ```
